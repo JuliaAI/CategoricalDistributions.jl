@@ -1,7 +1,6 @@
 const DOC_CONSTRUCTOR =
 """
-```
-UnivariateFinite(support, probs; pool=nothing, augmented=false, ordered=false)
+    UnivariateFinite(support, probs; pool=nothing, augmented=false, ordered=false)
 
 Construct a discrete univariate distribution whose finite support is
 the elements of the vector `support`, and whose corresponding
