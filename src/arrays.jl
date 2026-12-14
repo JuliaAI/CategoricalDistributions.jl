@@ -178,9 +178,10 @@ function Base.Broadcast.broadcasted(
         Missing,
         CategoricalValue{V,R}},N}) where {S,V,R,P,N}
 
-    length(u) == length(v) ||throw(DimensionMismatch(
-        "Arrays could not be broadcast to a common size; "*
-        "got a dimension with lengths $(length(u)) and $(length(v))"))
+    if axes(u) != axes(v)
+        # Let Julia expand singleton dimensions or report incompatible axes.
+        return Base.Broadcast.broadcasted(Base.Broadcast.combine_styles(u, v), pdf, u, v)
+    end
 
     _classes = CategoricalDistributions.element_levels(u)
     _classes_pool = CategoricalArrays.pool(_classes)
