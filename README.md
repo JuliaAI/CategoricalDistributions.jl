@@ -85,7 +85,8 @@ julia> pdf(d2, "maybe")
 0.0
 
 julia> pdf(d2, "okay")
-ERROR: DomainError with Value okay not in pool. :
+ERROR: DomainError with okay:
+Value `okay` not in pool.
 ```
 
 Arrays of `UnivariateFinite` distributions are defined using the same
