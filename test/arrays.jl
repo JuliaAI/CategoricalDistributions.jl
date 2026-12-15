@@ -393,6 +393,7 @@ end
 
     x = UnivariateFinite(v, rand(rng, 5, 2), augment=true)
     @test size(pdf.(x, missing)) == (5, 2)
+    @test isequal(logpdf.(x, missing), fill(missing, size(x)))
 
     v3 = categorical(["a" "b"], ordered=true)
     v4 = categorical(["a" "b"], ordered=true, levels=["b", "a"])
