@@ -241,6 +241,11 @@ for typ in (:CategoricalValue,
                                 u::UniFinArr{S,V,R,P,N},
                                 c::$typ) where {S,V,R,P,N}
 
+            if axes(u) != axes(c)
+                style = Base.Broadcast.combine_styles(u, c)
+                return Base.Broadcast.broadcasted(style, logpdf, u, c)
+            end
+
             # Start with the pdf array
             result = pdf.(u, c)
 
@@ -257,7 +262,7 @@ end
 Base.Broadcast.broadcasted(
     ::typeof(logpdf),
     u::UniFinArr{S,V,R,P,N},
-    c::Missing) where {S,V,R,P,N} = Missings.missings(P, length(u))
+    c::Missing) where {S,V,R,P,N} = Missings.missings(P, size(u))
 
 
 ## PERFORMANT BROADCASTING OF mode(s):
