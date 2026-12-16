@@ -63,7 +63,7 @@ function Base.setindex!(u::UniFinArr{S,V,R,P,N},
     return u
 end
 
-const ERR_INCOMPATIBLE_LEVELS = DomainError(
+const ERR_INCOMPATIBLE_LEVELS = ArgumentError(
     "Cannot concatenate `UnivariateFiniteArray`s with " *
     "different categorical levels, " *
     "or whose levels, when ordered, are not  " *
