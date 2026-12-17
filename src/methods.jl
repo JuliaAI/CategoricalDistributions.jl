@@ -182,7 +182,7 @@ Dist.pdf(::UnivariateFinite, ::Missing) = missing
 
 function Dist.pdf(d::UnivariateFinite{S,V,R,P}, c) where {S,V,R,P}
     _classes = levels(d)
-    c in _classes || throw(DomainError("Value $c not in pool. "))
+    c in _classes || throw(err_missing_class(c))
     pool = CategoricalArrays.pool(_classes)
     return get(d.prob_given_ref, get(pool, c), zero(P))
 end
