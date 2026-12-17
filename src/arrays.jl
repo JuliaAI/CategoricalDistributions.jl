@@ -63,7 +63,7 @@ function Base.setindex!(u::UniFinArr{S,V,R,P,N},
     return u
 end
 
-const ERR_INCOMPATIBLE_LEVELS = DomainError(
+const ERR_INCOMPATIBLE_LEVELS = ArgumentError(
     "Cannot concatenate `UnivariateFiniteArray`s with " *
     "different categorical levels, " *
     "or whose levels, when ordered, are not  " *
@@ -178,9 +178,10 @@ function Base.Broadcast.broadcasted(
         Missing,
         CategoricalValue{V,R}},N}) where {S,V,R,P,N}
 
-    length(u) == length(v) ||throw(DimensionMismatch(
-        "Arrays could not be broadcast to a common size; "*
-        "got a dimension with lengths $(length(u)) and $(length(v))"))
+    if axes(u) != axes(v)
+        # Let Julia expand singleton dimensions or report incompatible axes.
+        return Base.Broadcast.broadcasted(Base.Broadcast.combine_styles(u, v), pdf, u, v)
+    end
 
     _classes = CategoricalDistributions.element_levels(u)
     _classes_pool = CategoricalArrays.pool(_classes)
@@ -240,6 +241,11 @@ for typ in (:CategoricalValue,
                                 u::UniFinArr{S,V,R,P,N},
                                 c::$typ) where {S,V,R,P,N}
 
+            if axes(u) != axes(c)
+                style = Base.Broadcast.combine_styles(u, c)
+                return Base.Broadcast.broadcasted(style, logpdf, u, c)
+            end
+
             # Start with the pdf array
             result = pdf.(u, c)
 
@@ -256,7 +262,7 @@ end
 Base.Broadcast.broadcasted(
     ::typeof(logpdf),
     u::UniFinArr{S,V,R,P,N},
-    c::Missing) where {S,V,R,P,N} = Missings.missings(P, length(u))
+    c::Missing) where {S,V,R,P,N} = Missings.missings(P, size(u))
 
 
 ## PERFORMANT BROADCASTING OF mode(s):

@@ -393,6 +393,7 @@ end
 
     x = UnivariateFinite(v, rand(rng, 5, 2), augment=true)
     @test size(pdf.(x, missing)) == (5, 2)
+    @test isequal(logpdf.(x, missing), fill(missing, size(x)))
 
     v3 = categorical(["a" "b"], ordered=true)
     v4 = categorical(["a" "b"], ordered=true, levels=["b", "a"])
@@ -402,14 +403,41 @@ end
     v6 = Any[v4[1] v4[2]]
     x = UnivariateFinite(v, hcat([0.1, 0.2]), augment=true)
 
-    # these tests show that now we have corrected refpools
-    # but still there is an inconsistency in behavior
     @test pdf.(x, v) == hcat([0.9, 0.2])
     @test pdf.(x, v2) == hcat([0.9, 0.2])
-    @test pdf.(x, v3) == hcat([0.9, 0.2])
-    @test pdf.(x, v4) == hcat([0.9, 0.2])
+    @test pdf.(x, v3) == [0.9 0.1; 0.8 0.2]
+    @test pdf.(x, v4) == [0.9 0.1; 0.8 0.2]
     @test pdf.(x, v5) == [0.9 0.1; 0.8 0.2]
     @test pdf.(x, v6) == [0.9 0.1; 0.8 0.2]
+
+    @test logpdf.(x, v3) == log.([0.9 0.1; 0.8 0.2])
+
+    labels = categorical(["b" missing "a"])
+    @test isequal(pdf.(x, labels), [0.1 missing 0.9; 0.2 missing 0.8])
+    @test pdf.(x, ["b" "a"]) == [0.1 0.9; 0.2 0.8]
+
+    y = UnivariateFinite(v, fill(0.25, 2, 3), augment=true)
+    @test_throws DimensionMismatch pdf.(y, categorical(fill("a", 3, 2)))
+    @test_throws DimensionMismatch logpdf.(y, categorical(fill("a", 3, 2)))
+end
+
+@testset "broadcasted logpdf for array labels" begin
+    labels = categorical(["a", "b"], ordered=true)
+    row = permutedims(labels)
+    integers = UnivariateFinite(labels, reshape([1, 0, 0, 1], 2, 1, 2))
+    floats = UnivariateFinite(labels, reshape(Float32[0.25, 0.75], 2, 1), augment=true)
+    @testset "$case" for (case, distributions, classes) in (
+        ("integer probabilities", integers, row),
+        ("raw labels and empty distributions", floats[1:0, :], ["a" "b"]),
+        ("matching axes", floats, reshape(labels, 2, 1)),
+        ("missing label", floats, categorical(["a" missing "b"])),
+    )
+        expected = broadcast((d, c) -> logpdf(d, c), distributions, classes)
+        actual = logpdf.(distributions, classes)
+        @test axes(actual) == axes(expected)
+        @test eltype(actual) === eltype(expected)
+        @test isequal(actual, expected)
+    end
 end
 
 @testset "pdf with various types" begin

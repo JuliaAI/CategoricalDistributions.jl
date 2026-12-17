@@ -6,7 +6,7 @@ elements are *labeled* (consist of the class pool of a
 
 Designed for performance in machine learning applications, where one is constructing large arrays of such distributions. For
 example, probabilistic classifiers in
-[MLJ](https://alan-turing-institute.github.io/MLJ.jl/dev/) typically
+[MLJ](https://juliaai.github.io/MLJ.jl/dev/) typically
 predict the `UnivariateFiniteArray` objects defined in this package.
 
 For probability distributions over integers see the
@@ -85,7 +85,8 @@ julia> pdf(d2, "maybe")
 0.0
 
 julia> pdf(d2, "okay")
-ERROR: DomainError with Value okay not in pool. :
+ERROR: DomainError with okay:
+Value `okay` not in pool.
 ```
 
 Arrays of `UnivariateFinite` distributions are defined using the same
