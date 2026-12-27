@@ -213,7 +213,7 @@ const Prob{P} = Union{P, AbstractArray{P}} where P
 # TODO: have error functions return exceptions, not throw them
 # TODO: are some of these now obsolete?
 
-const ERR_01 = DomainError("Probabilities must be in [0,1].")
+err_proba(prob) = DomainError(prob, "Probabilities must be in [0,1].")
 err_dim(support, probs) = DimensionMismatch(
     "Probability array is incompatible "*
     "with the number of classes, $(length(support)), which should "*
@@ -235,7 +235,7 @@ function _check_pool(pool)
     return nothing
 end
 _check_probs_01(probs) =
-    all(0 .<= probs .<= 1) || throw(ERR_01)
+    all(0 .<= probs .<= 1) || throw(err_proba(probs))
 _check_probs(probs) = (_check_probs_01(probs); _check_probs_sum(probs))
 _check_augmentable(support, probs) = _check_probs_01(probs) &&
     size(probs)[end] + 1 == length(support) ||

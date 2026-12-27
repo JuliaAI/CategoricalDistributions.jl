@@ -125,7 +125,7 @@ CategoricalArrays.levels(d::CategoricalDecoder) = d.classes
 
 ## TRANSFORMING BETWEEN CATEGORICAL ELEMENTS AND RAW VALUES
 
-err_missing_class(c) =  DomainError("Value `$c` not in pool")
+err_missing_class(c) =  DomainError(c, "Value `$c` not in pool.")
 
 function _transform(pool, x)
     ismissing(x) && return missing

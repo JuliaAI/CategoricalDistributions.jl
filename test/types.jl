@@ -111,7 +111,7 @@ end
     @test u.scitype == Multiclass{3}
 
     probs = [-1,0,1]
-    @test_throws(CategoricalDistributions.ERR_01,
+    @test_throws(CategoricalDistributions.err_proba(probs),
                  UnivariateFinite(probs, pool=missing, augment=true))
 
     v = categorical(1:3)
