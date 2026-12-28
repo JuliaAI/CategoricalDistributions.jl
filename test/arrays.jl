@@ -128,6 +128,24 @@ u = UnivariateFinite(all_levels, P, augment=true) #uni_fin_arr
     @test isequal(logpdf([u...], ["yes", "no"]), log.(hcat(P, 1 .- P)))
     @test pdf([u...], all_levels) == hcat(1 .- P, P)
     @test isequal(logpdf([u...], all_levels), log.(hcat(1 .- P, P)))
+
+    v = UnivariateFinite[u...]
+    labels = reverse(all_levels)
+    probs = hcat(P, 1 .- P)
+    @test pdf(v, labels) == probs
+    @test isequal(logpdf(v, labels), log.(probs))
+    @test pdf(reshape(v, 5, 2), labels) == reshape(probs, 5, 2, 2)
+    @test size(pdf(v, String[])) == (n, 0)
+    @test size(logpdf(UnivariateFinite[], labels)) == (0, 2)
+
+    d1 = UnivariateFinite(["M", "F"], [0.5, 0.5], pool=missing)
+    d2 = UnivariateFinite(["F", "M", "X"], [0.1, 0.2, 0.7], pool=missing)
+    mixed = [d1, d2]
+    probs = [0.5 0.5; 0.2 0.1]
+    @test pdf(mixed, ["M", "F"]) == probs
+    @test isequal(logpdf(mixed, ["M", "F"]), log.(probs))
+    @test_throws DomainError pdf(mixed, ["X"])
+    @test_throws DomainError logpdf(mixed, ["X"])
 end
 
 @testset "broadcasting: pdf.(uni_fin_arr, scalar) and logpdf.(uni_fin_arr, scalar) " begin

@@ -128,6 +128,15 @@ for func in [:pdf, :logpdf]
             end
             return ret
         end
+
+        function Distributions.$func(
+            u::AbstractArray{<:UnivariateFinite},
+            C::AbstractVector)
+
+            # Iterate over labels first so they form the last dimension.
+            values = [$func(d, c) for c in C for d in u]
+            return reshape(values, size(u)..., length(C))
+        end
     end)
 end
 
